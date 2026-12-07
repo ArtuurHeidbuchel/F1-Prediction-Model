@@ -7,17 +7,32 @@ import requests
 
 from . import config
 
-PAUSE = 0.3
+PAUSE = 0.5
 RESULTS_CSV = config.DATA_DIR / "results.csv"
 QUALI_CSV = config.DATA_DIR / "qualifying.csv"
+SEASON_CACHE_DIR = config.DATA_DIR / "seasons"
 
 
-def _get(path: str, params: dict | None = None, retries: int = 4) -> dict:
+def _retry_delay(resp: requests.Response, attempt: int) -> float:
+    """Seconds to wait before retrying: honour Retry-After, else exponential backoff."""
+    header = resp.headers.get("Retry-After")
+    if header:
+        try:
+            return min(float(header), 120)
+        except ValueError:
+            pass
+    return min(5 * 2**attempt, 60)
+
+
+def _get(path: str, params: dict | None = None, retries: int = 7) -> dict:
     url = f"{config.API_BASE}/{path}"
     for attempt in range(retries):
         resp = requests.get(url, params=params, timeout=30)
         if resp.status_code == 429 or resp.status_code >= 500:
-            time.sleep(3 * 2**attempt)
+            if attempt < retries - 1:
+                delay = _retry_delay(resp, attempt)
+                print(f"    HTTP {resp.status_code} for {path}, retrying in {delay:.0f}s...")
+                time.sleep(delay)
             continue
         resp.raise_for_status()
         return resp.json()["MRData"]
@@ -89,13 +104,28 @@ def _quali_rows(race: dict) -> list[dict]:
     return rows
 
 
-def _fetch_seasons(kind: str, extract, seasons) -> pd.DataFrame:
-    rows = []
+def _fetch_seasons(kind: str, extract, seasons, now: datetime) -> pd.DataFrame:
+    """Fetch per-season data, reusing the on-disk cache for seasons that are finished.
+
+    The current and previous season are always refetched (the previous one so the
+    final rounds of last year are picked up early in a new year); older seasons
+    never change, so they are read from data/seasons/ when present.
+    """
+    SEASON_CACHE_DIR.mkdir(parents=True, exist_ok=True)
+    frames = []
     for year in seasons:
+        cache = SEASON_CACHE_DIR / f"{kind}_{year}.csv"
+        if year < now.year - 1 and cache.exists():
+            frames.append(pd.read_csv(cache))
+            continue
         print(f"  fetching {kind} {year}...")
-        rows.extend(_paged(f"{year}/{kind}.json", extract))
+        df = pd.DataFrame(_paged(f"{year}/{kind}.json", extract))
+        if not df.empty:
+            df.to_csv(cache, index=False)
+        frames.append(df)
         time.sleep(PAUSE)
-    return pd.DataFrame(rows)
+    frames = [f for f in frames if not f.empty]
+    return pd.concat(frames, ignore_index=True) if frames else pd.DataFrame()
 
 
 def fetch_schedule(year: int) -> list[dict]:
@@ -135,8 +165,8 @@ def load_dataset(refresh: bool = True, now: datetime | None = None) -> pd.DataFr
     config.DATA_DIR.mkdir(parents=True, exist_ok=True)
     if refresh:
         seasons = range(config.FIRST_SEASON, now.year + 1)
-        results = _fetch_seasons("results", _result_rows, seasons)
-        quali = _fetch_seasons("qualifying", _quali_rows, seasons)
+        results = _fetch_seasons("results", _result_rows, seasons, now)
+        quali = _fetch_seasons("qualifying", _quali_rows, seasons, now)
         results.to_csv(RESULTS_CSV, index=False)
         quali.to_csv(QUALI_CSV, index=False)
     else:

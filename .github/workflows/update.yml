@@ -25,6 +25,12 @@ jobs:
           python-version: "3.12"
           cache: pip
       - run: pip install -r requirements.txt
+      - name: Restore cached season data
+        uses: actions/cache@v4
+        with:
+          path: data/seasons
+          key: f1-seasons-${{ github.run_id }}
+          restore-keys: f1-seasons-
       - run: python -m f1model run
       - name: Commit changed outputs
         run: |
