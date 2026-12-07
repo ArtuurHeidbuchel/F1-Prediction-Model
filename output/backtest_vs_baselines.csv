@@ -1,9 +1,9 @@
 model,baseline,metric,unit,diff,ci_low,ci_high,races
-xgboost,grid,winner_hit_rate,pp,-6.061,-19.697,7.576,66
-xgboost,standings,winner_hit_rate,pp,22.727,9.091,36.364,66
-xgboost,grid,podium_hit_rate,pp,-4.545,-13.636,4.545,66
-xgboost,standings,podium_hit_rate,pp,12.121,0.0,24.242,66
-xgboost,grid,spearman,,0.032,0.009,0.056,66
-xgboost,standings,spearman,,0.069,0.039,0.099,66
-xgboost,grid,mae_positions,,-0.098,-0.252,0.06,66
-xgboost,standings,mae_positions,,-0.512,-0.71,-0.315,66
+xgboost,grid,winner_hit_rate,pp,-4.412,-17.647,8.824,68
+xgboost,standings,winner_hit_rate,pp,22.059,8.824,35.294,68
+xgboost,grid,podium_hit_rate,pp,-4.412,-13.235,4.412,68
+xgboost,standings,podium_hit_rate,pp,11.765,0.0,23.529,68
+xgboost,grid,spearman,,0.031,0.008,0.055,68
+xgboost,standings,spearman,,0.066,0.037,0.096,68
+xgboost,grid,mae_positions,,-0.093,-0.247,0.064,68
+xgboost,standings,mae_positions,,-0.496,-0.693,-0.303,68
