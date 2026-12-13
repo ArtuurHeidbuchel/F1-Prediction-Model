@@ -3,7 +3,7 @@ xgboost,grid,winner_hit_rate,pp,-4.412,-17.647,8.824,68
 xgboost,standings,winner_hit_rate,pp,22.059,8.824,35.294,68
 xgboost,grid,podium_hit_rate,pp,-4.412,-13.235,4.412,68
 xgboost,standings,podium_hit_rate,pp,11.765,0.0,23.529,68
-xgboost,grid,spearman,,0.031,0.008,0.055,68
+xgboost,grid,spearman,,0.031,0.008,0.056,68
 xgboost,standings,spearman,,0.066,0.037,0.096,68
-xgboost,grid,mae_positions,,-0.093,-0.247,0.064,68
-xgboost,standings,mae_positions,,-0.496,-0.693,-0.303,68
+xgboost,grid,mae_positions,,-0.096,-0.249,0.062,68
+xgboost,standings,mae_positions,,-0.498,-0.694,-0.305,68
