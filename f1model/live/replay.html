@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Race replay</title>
+<style>
+:root {
+  color-scheme: light;
+  --page: #f9f9f9; --surface: #ffffff; --ink: #191919; --ink-2: #666666;
+  --grid: #e7e7e7; --axis: #c2c2c2; --muted-line: #cfcfcf; --border: rgba(11,11,11,.10); --wash: rgba(11,11,11,.05);
+  --pick-1: #257de0; --pick-2: #f47230; --pick-3: #00b894;
+  --soft: #ec4647; --medium: #f2a600; --hard: #c9c9c9; --inter: #008a17; --wet: #257de0;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink-2: #9c9c9c;
+    --grid: #303030; --axis: #474747; --muted-line: #4a4a4a; --border: rgba(255,255,255,.10); --wash: rgba(255,255,255,.07);
+    --pick-1: #338ced; --pick-2: #e76624; --pick-3: #00a888;
+    --soft: #dc3c3d; --medium: #d28e05; --hard: #c9c9c9; --inter: #008a17; --wet: #338ced;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 1480px; margin: 0 auto; padding: 24px 20px 48px; }
+h1 { font-size: 24px; font-weight: 650; margin: 0; }
+h2 { font-size: 15px; font-weight: 600; margin: 0; }
+.sub { color: var(--ink-2); margin: 2px 0 0; }
+.controls { position: sticky; top: 0; z-index: 3; background: var(--page); display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 14px 0; }
+.controls input { flex: 1 1 240px; accent-color: var(--ink); height: 24px; }
+button { font: inherit; color: inherit; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 5px 12px; cursor: pointer; }
+button:hover { background: var(--wash); }
+:focus-visible { outline: 2px solid var(--pick-1); outline-offset: 2px; }
+#play { min-width: 72px; }
+#lap { font-size: 18px; font-weight: 650; min-width: 120px; }
+#facts { color: var(--ink-2); flex-basis: 100%; }
+#facts b { color: var(--ink); font-weight: 600; }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 452px; gap: 16px; align-items: start; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+.charts { display: grid; gap: 16px; min-width: 0; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 16px; color: var(--ink-2); margin: 6px 0 4px; min-height: 20px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.key { width: 16px; height: 3px; border-radius: 2px; }
+.chip { width: 18px; height: 16px; border-radius: 4px; font-size: 11px; font-weight: 650; display: inline-flex; align-items: center; justify-content: center; }
+svg { display: block; width: 100%; touch-action: pan-y; }
+svg text { font-size: 11px; fill: var(--ink-2); font-variant-numeric: tabular-nums; }
+svg .name { fill: var(--ink); paint-order: stroke; stroke: var(--surface); stroke-width: 3px; stroke-linejoin: round; }
+svg .band { fill: var(--wash); }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; margin-top: 8px; }
+th { color: var(--ink-2); font-weight: 500; font-size: 12px; text-align: right; padding: 4px 6px; border-bottom: 1px solid var(--axis); }
+td { text-align: right; padding: 3px 6px; border-bottom: 1px solid var(--grid); white-space: nowrap; height: 29px; }
+th:nth-child(2), td:nth-child(2) { text-align: left; }
+tr.out td { color: var(--ink-2); }
+.pick { display: inline-flex; vertical-align: middle; align-items: center; gap: 7px; border: 0; background: none; padding: 1px 6px 1px 2px; font-weight: 600; }
+.pick .key { background: transparent; }
+.tyre { display: inline-flex; vertical-align: middle; gap: 6px; align-items: center; justify-content: flex-end; }
+#tip { position: fixed; z-index: 5; pointer-events: none; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 4px 16px rgba(0,0,0,.16); padding: 8px 10px; display: none; }
+#tip div { display: flex; align-items: center; gap: 8px; }
+#tip b { min-width: 44px; } #tip .when, #tip .who { color: var(--ink-2); }
+@media (min-width: 1081px) and (min-height: 960px) { .table-card { position: sticky; top: 92px; } }
+@media (max-width: 1080px) { .layout { grid-template-columns: minmax(0, 1fr); } .table-card { overflow-x: auto; } }
+</style>
+</head>
+<body>
+<main>
+  <h1 id="title"></h1>
+  <p class="sub" id="subtitle"></p>
+  <div class="controls">
+    <button id="play" type="button">Play</button>
+    <input id="slider" type="range" min="0" step="1" aria-label="Lap">
+    <span id="lap" aria-live="polite"></span>
+    <span id="facts"></span>
+  </div>
+  <div class="layout">
+    <div class="charts">
+      <section class="card"><h2>Running order</h2><div class="legend picks"></div><svg id="order" role="img" aria-label="Position of every car after each lap"></svg></section>
+      <section class="card"><h2>Gap to the leader, in seconds</h2><div class="legend picks"></div><svg id="gaps" role="img" aria-label="Gap to the leader after each lap"></svg></section>
+      <section class="card"><h2>Tyres</h2><div class="legend" id="tyre-legend"></div><svg id="tyres" role="img" aria-label="Tyres used by every car"></svg></section>
+    </div>
+    <section class="card table-card">
+      <h2 id="table-title"></h2>
+      <p class="sub">Select a driver to highlight them, up to three at a time.</p>
+      <table><thead><tr><th>Pos</th><th>Driver</th><th>Gap</th><th>Ahead</th><th>Last lap</th><th>Tyre, age</th><th>Stops</th></tr></thead><tbody id="rows"></tbody></table>
+    </section>
+  </div>
+</main>
+<div id="tip"></div>
+<script type="application/json" id="data">__REPLAY_DATA__</script>
+<script>
+const data = JSON.parse(document.getElementById("data").textContent);
+const $ = id => document.getElementById(id);
+const frames = data.frames.map(f => ({ ...f, cars: f.cars.map(row => Object.fromEntries(data.columns.map((c, i) => [c, row[i]]))) }));
+const last = frames.length - 1;
+const code = n => data.drivers[n].code;
+const STATUS = { GREEN: "Green flag", SC: "Safety car", VSC: "Virtual safety car", RED: "Red flag", FINISHED: "Finished", PRE_RACE: "Before the start" };
+const TYRES = { SOFT: ["S", "--soft", "#fff", "Soft"], MEDIUM: ["M", "--medium", "#0b0b0b", "Medium"], HARD: ["H", "--hard", "#0b0b0b", "Hard"],
+  INTERMEDIATE: ["I", "--inter", "#fff", "Intermediate"], WET: ["W", "--wet", "#fff", "Wet"] };
+const tyre = name => TYRES[name] || ["?", "--grid", "var(--ink)", "Unknown"];
+
+// Per car: rank and gap at each lap, until it is known to have stopped.
+const cars = new Map();
+frames.forEach((f, lap) => f.cars.forEach((c, i) => {
+  if (!cars.has(c.driver)) cars.set(c.driver, { driver: c.driver, points: [], stops: [], stints: [], out: false });
+  const car = cars.get(c.driver), prev = car.prev;
+  if (c.stopped) { car.out = true; car.prev = c; return; }
+  if (car.out) { car.out = false; }
+  car.points.push({ lap, rank: i + 1, gap: i === 0 ? 0 : c.lapsDown ? null : c.gap, lapsDown: c.lapsDown });
+  if (prev && c.stops > prev.stops) car.stops.push(lap);
+  const stint = car.stints.at(-1);
+  if (!stint || stint.tyre !== c.tyre || (prev && c.age < prev.age)) car.stints.push({ tyre: c.tyre, from: stint ? stint.to : 0, to: lap });
+  else stint.to = lap;
+  car.prev = c;
+}));
+const finalOrder = frames[last].cars.map(c => c.driver);
+
+let lap = last, hovered = null;
+const picks = new Map(finalOrder.slice(0, 3).map((d, i) => [d, i + 1])); // driver -> colour slot, kept while picked
+const colour = d => picks.has(d) ? `var(--pick-${picks.get(d)})` : "var(--muted-line)";
+function togglePick(d) {
+  if (picks.has(d)) picks.delete(d);
+  else {
+    if (picks.size === 3) picks.delete(picks.keys().next().value);
+    picks.set(d, [1, 2, 3].find(s => ![...picks.values()].includes(s)));
+  }
+  draw();
+}
+
+function el(tag, attrs = {}, text) {
+  const svg = ["path", "line", "rect", "text", "circle", "g"].includes(tag);
+  const node = svg ? document.createElementNS("http://www.w3.org/2000/svg", tag) : document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+const M = { left: 54, right: 44, top: 22, bottom: 26 };
+const ticks = (max, wanted) => { const s = [1, 2, 5, 10, 15, 20, 30, 50, 100, 200].find(s => max / s <= wanted) || 500; return Array.from({ length: Math.floor(max / s) + 1 }, (_, i) => i * s); };
+
+function chart(id, height, body) {
+  const svg = $(id), width = svg.clientWidth;
+  svg.setAttribute("viewBox", `0 0 ${width} ${height}`); svg.style.height = height + "px"; svg.replaceChildren();
+  const x = l => M.left + (width - M.left - M.right) * l / Math.max(1, last), bottom = height - M.bottom;
+  const add = (...a) => svg.appendChild(el(...a));
+  const labels = []; // periods too close together for separate labels share one, e.g. "SC, red flag"
+  for (const p of data.periods) {
+    const from = x(p.from), name = p.status === "RED" ? "Red flag" : p.status, prev = labels.at(-1);
+    add("rect", { class: "band", x: from, width: Math.max(2, x(p.to) - from), y: M.top, height: bottom - M.top });
+    if (prev && from < prev.x + prev.text.length * 7 + 6) { if (!prev.text.toLowerCase().split(", ").includes(name.toLowerCase())) prev.text += ", " + (name === "Red flag" ? "red flag" : name); }
+    else labels.push({ x: from, text: name });
+  }
+  for (const l of labels) add("text", { x: l.x, y: M.top - 7 }, l.text);
+  for (const t of ticks(last, width / 70)) add("text", { x: x(t), y: height - 8, "text-anchor": "middle" }, t === 0 ? (id === "tyres" ? "Start" : "Grid") : t);
+  body({ add, x, width, bottom });
+  if (lap < last) add("rect", { x: x(lap), width: x(last) - x(lap) + 1, y: M.top, height: bottom - M.top, fill: "var(--surface)", opacity: .68, "pointer-events": "none" });
+  add("line", { x1: x(lap), x2: x(lap), y1: M.top, y2: bottom, stroke: "var(--ink-2)", "stroke-width": 1 });
+  svg.onpointermove = svg.onpointerdown = e => {
+    if (e.type === "pointermove" && e.pointerType === "touch") return;
+    const box = svg.getBoundingClientRect();
+    const l = Math.round((e.clientX - box.left - M.left) / (width - M.left - M.right) * last);
+    pointer(id, Math.min(last, Math.max(0, l)), e, e.clientY - box.top, height);
+  };
+  svg.onpointerleave = () => { hovered = null; $("tip").style.display = "none"; draw(); };
+  svg.onclick = () => hovered !== null && togglePick(hovered);
+}
+
+// Picked cars are drawn last, so they lie on top.
+const layered = () => [...cars.values()].sort((a, b) => (picks.has(a.driver) - picks.has(b.driver)) || ((a.driver === hovered) - (b.driver === hovered)));
+function path(points, x, y) {
+  let d = "", prev = null;
+  for (const p of points) { const v = y(p); if (v === null) { prev = null; continue; } d += `${prev !== null && p.lap === prev + 1 ? "L" : "M"}${x(p.lap).toFixed(1)} ${v.toFixed(1)}`; prev = p.lap; }
+  return d;
+}
+function line(add, car, x, y) {
+  const strong = picks.has(car.driver) || car.driver === hovered;
+  const stroke = car.driver === hovered && !picks.has(car.driver) ? "var(--ink)" : colour(car.driver);
+  add("path", { d: path(car.points, x, y), fill: "none", stroke, "stroke-width": strong ? 2 : 1.5, "stroke-linejoin": "round", "stroke-linecap": "round" });
+  if (picks.has(car.driver)) for (const l of car.stops) {
+    const p = car.points.find(p => p.lap === l), v = p && y(p);
+    if (p && v !== null) add("circle", { cx: x(l), cy: v, r: 4, fill: stroke, stroke: "var(--surface)", "stroke-width": 2 });
+  }
+}
+
+const ROW = 21, orderY = rank => M.top + 10 + (rank - 1) * ROW;
+const maxGap = Math.max(10, ...[...cars.values()].flatMap(c => c.points.map(p => p.gap || 0)));
+const GAP_H = 360, gapY = g => M.top + 8 + (GAP_H - M.top - M.bottom - 16) * g / maxGap;
+
+function drawCharts() {
+  chart("order", orderY(cars.size) + 12 + M.bottom, ({ add, x }) => {
+    for (const car of layered()) line(add, car, x, p => orderY(p.rank));
+    for (let r = 1; r <= cars.size; r++) add("text", { x: 0, y: orderY(r) + 4 }, r);
+    for (const car of cars.values()) {
+      const first = car.points[0], end = car.points.at(-1);
+      if (!end) continue;
+      if (first.lap === 0) add("text", { class: "name", x: x(0) - 6, y: orderY(first.rank) + 4, "text-anchor": "end" }, code(car.driver));
+      const out = end.lap < last;
+      if (out) add("text", { class: "name", x: x(end.lap) + 4, y: orderY(end.rank) + 4 }, "× " + code(car.driver) + " out");
+      else add("text", { class: "name", x: x(last) + 8, y: orderY(end.rank) + 4 }, code(car.driver));
+    }
+  });
+  chart("gaps", GAP_H, ({ add, x, width }) => {
+    for (const t of ticks(maxGap, 7)) {
+      add("line", { x1: M.left, x2: width - M.right, y1: gapY(t), y2: gapY(t), stroke: "var(--grid)" });
+      add("text", { x: M.left - 8, y: gapY(t) + 4, "text-anchor": "end" }, t === 0 ? "0" : "+" + t);
+    }
+    for (const car of layered()) line(add, car, x, p => p.gap === null ? null : gapY(p.gap));
+    const placed = [];
+    for (const d of picks.keys()) {
+      const end = cars.get(d).points.at(-1);
+      if (!end || end.lap < last || end.gap === null) continue;
+      const y = gapY(end.gap);
+      if (placed.every(p => Math.abs(p - y) >= 13)) { placed.push(y); add("text", { class: "name", x: x(last) + 8, y: y + 4 }, code(d)); }
+    }
+  });
+  chart("tyres", orderY(finalOrder.length) + 12 + M.bottom, ({ add, x }) => {
+    finalOrder.forEach((d, i) => {
+      const y = orderY(i + 1), car = cars.get(d);
+      add("text", { class: "name", x: x(0) - 8, y: y + 4, "text-anchor": "end", "font-weight": picks.has(d) ? 700 : 400 }, code(d));
+      for (const s of car.stints) {
+        const w = x(s.to) - x(s.from) - 2;
+        if (w <= 0) continue;
+        const [letter, fill, ink] = tyre(s.tyre);
+        add("rect", { x: x(s.from) + 1, width: w, y: y - 7, height: 14, rx: 4, fill: `var(${fill})` });
+        if (w >= 18) add("text", { x: x(s.from) + 7, y: y + 4, style: `fill:${ink};font-weight:650` }, letter);
+      }
+    });
+  });
+}
+
+const gapText = (c, i) => c.stopped ? "out" : i === 0 ? "leader" : c.lapsDown ? `+${c.lapsDown} lap${c.lapsDown > 1 ? "s" : ""}` : c.gap === null ? "–" : "+" + c.gap.toFixed(1);
+const lapTime = s => s ? `${Math.floor(s / 60)}:${(s % 60).toFixed(3).padStart(6, "0")}` : "–";
+function tyreChip(name) { const [letter, fill, ink] = tyre(name), n = el("span", { class: "chip", style: `background:var(${fill});color:${ink}` }, letter); return n; }
+
+function drawTable() {
+  const f = frames[lap], focused = document.activeElement?.dataset?.driver;
+  $("table-title").textContent = lap === 0 ? "Starting grid" : `After lap ${lap}`;
+  $("rows").replaceChildren(...f.cars.map((c, i) => {
+    const tr = el("tr", c.stopped ? { class: "out" } : {});
+    const pick = el("button", { class: "pick", type: "button", "data-driver": c.driver, "aria-pressed": picks.has(c.driver), title: `${data.drivers[c.driver].name}, ${data.drivers[c.driver].team}` });
+    pick.append(el("span", { class: "key", style: picks.has(c.driver) ? `background:${colour(c.driver)}` : "" }), code(c.driver));
+    pick.onclick = () => togglePick(c.driver);
+    const name = el("td"); name.append(pick);
+    const t = el("td"), wrap = el("span", { class: "tyre" }); wrap.append(tyreChip(c.tyre), el("span", { style: "min-width:16px" }, c.age)); t.append(wrap);
+    tr.append(el("td", {}, c.stopped ? "–" : i + 1), name, el("td", {}, lap === 0 ? "–" : c.pit && !c.stopped ? "in pit" : gapText(c, i)),
+      el("td", {}, c.stopped || i === 0 || c.ahead === null || lap === 0 ? "–" : "+" + c.ahead.toFixed(1)),
+      el("td", {}, lapTime(c.last)), t, el("td", {}, c.stops));
+    return tr;
+  }));
+  if (focused) document.querySelector(`[data-driver="${focused}"]`)?.focus();
+}
+
+function draw() {
+  const f = frames[lap];
+  $("slider").value = lap;
+  $("slider").setAttribute("aria-valuetext", `Lap ${lap}`);
+  $("lap").textContent = lap === 0 ? "Grid" : `Lap ${lap} of ${data.scheduledLaps}`;
+  const facts = [`${f.time} UTC`, f.rain ? "Rain" : "Dry"];
+  if (f.track !== null) facts.push(`track ${f.track.toFixed(0)} °C`);
+  $("facts").replaceChildren(el("b", {}, STATUS[f.status]), " · " + facts.join(" · "));
+  for (const box of document.querySelectorAll(".picks")) {
+    box.replaceChildren(...[...picks.keys()].map(d => { const s = el("span"); s.append(el("span", { class: "key", style: `background:${colour(d)}` }), data.drivers[d].name); return s; }));
+    if (picks.size) box.append(el("span", {}, "● pit stop"));
+  }
+  drawCharts(); drawTable();
+}
+
+function pointer(id, l, e, y, height) {
+  const at = [...cars.values()].map(c => ({ car: c, p: c.points.find(p => p.lap === l) })).filter(o => o.p);
+  let best = null, dist = Infinity;
+  if (id === "tyres") { const i = Math.round((y - M.top - 10) / ROW); best = at.find(o => o.car.driver === finalOrder[i]) || null; }
+  else for (const o of at) {
+    const v = id === "order" ? orderY(o.p.rank) : o.p.gap === null ? null : gapY(o.p.gap);
+    if (v !== null && Math.abs(v - y) < dist) { dist = Math.abs(v - y); best = o; }
+  }
+  stop(); lap = l; hovered = best ? best.car.driver : null; draw();
+  const tip = $("tip"), shown = [...new Set([...(best ? [best.car.driver] : []), ...picks.keys()])];
+  tip.replaceChildren(el("div", { class: "when" }, l === 0 ? "Grid" : `Lap ${l}`), ...shown.map(d => {
+    const i = frames[l].cars.findIndex(c => c.driver === d), c = frames[l].cars[i], row = el("div");
+    const value = c.stopped ? "out" : id === "order" ? `P${i + 1}` : id === "gaps" ? (l === 0 ? "–" : gapText(c, i)) : `${tyre(c.tyre)[3]}, ${c.age} lap${c.age === 1 ? "" : "s"}`;
+    row.append(el("span", { class: "key", style: `background:${picks.has(d) ? colour(d) : "var(--ink)"}` }), el("b", {}, value), el("span", { class: "who" }, data.drivers[d].name));
+    return row;
+  }));
+  tip.style.display = "block";
+  const w = tip.offsetWidth, h = tip.offsetHeight;
+  tip.style.left = (e.clientX + 16 + w > innerWidth ? e.clientX - w - 16 : e.clientX + 16) + "px";
+  tip.style.top = Math.min(innerHeight - h - 8, e.clientY + 16) + "px";
+}
+
+let timer = null;
+function stop() { clearInterval(timer); timer = null; $("play").textContent = "Play"; }
+$("play").onclick = () => {
+  if (timer) return stop();
+  if (lap === last) lap = 0;
+  $("play").textContent = "Pause"; draw();
+  timer = setInterval(() => { if (lap >= last) return stop(); lap++; draw(); }, 350);
+};
+$("slider").max = last;
+$("slider").oninput = e => { stop(); lap = +e.target.value; draw(); };
+
+document.title = `${data.circuit} ${data.year} replay`;
+$("title").textContent = `${data.circuit} ${data.year}`;
+$("subtitle").textContent = "What was known each time the leader finished a lap. Drag the slider or move over a chart.";
+const used = new Set([...cars.values()].flatMap(c => c.stints.map(s => TYRES[s.tyre] ? s.tyre : "UNKNOWN")));
+$("tyre-legend").append(...[...Object.keys(TYRES), "UNKNOWN"].filter(t => used.has(t)).map(t => { const s = el("span"); s.append(tyreChip(t), tyre(t)[3]); return s; }));
+const start = /lap=(\d+)/.exec(location.hash); // e.g. #lap=20 opens the page at lap 20
+if (start) lap = Math.min(last, +start[1]);
+new ResizeObserver(draw).observe(document.querySelector(".charts"));
+draw();
+</script>
+</body>
+</html>
