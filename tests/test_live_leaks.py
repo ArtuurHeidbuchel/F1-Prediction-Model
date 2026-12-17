@@ -57,6 +57,8 @@ def made_up_race() -> dict:
         "race_control": [{"date": at(0), "message": "SESSION STARTED", "flag": None},
                          {"date": at(100), "message": "VSC DEPLOYED", "flag": None},
                          {"date": at(150), "message": "TRACK CLEAR", "flag": "CLEAR"},
+                         {"date": at(200), "message": "5 SECOND TIME PENALTY FOR CAR 1 (D1) - SPEEDING", "flag": None},
+                         {"date": at(210), "message": "10 SECOND TIME PENALTY FOR CAR 2 (D2) - SPEEDING", "flag": None},
                          {"date": at(540), "message": "CHEQUERED FLAG", "flag": "CHEQUERED"}],
         "weather": [{"date": at(s), "air_temperature": 25.0, "track_temperature": 35.0, "rainfall": 0}
                     for s in range(0, 540, 60)],
@@ -88,7 +90,8 @@ def scramble_after(raw: dict, t: datetime, rng: random.Random) -> dict:
         if when(r["date"]) > t:
             r.update(date=later(), rainfall=1, track_temperature=rng.uniform(10, 60))
     raw["race_control"] = [r for r in raw["race_control"] if when(r["date"]) <= t] + [
-        {"date": later(), "message": m, "flag": None} for m in ("RED FLAG", "SAFETY CAR DEPLOYED", "CHEQUERED FLAG")
+        {"date": later(), "message": m, "flag": None} for m in (
+            "RED FLAG", "SAFETY CAR DEPLOYED", "CHEQUERED FLAG", f"10 SECOND TIME PENALTY FOR CAR {cars[0]} (X)")
     ]
 
     # Laps: not started yet -> gone. Started but unfinished -> other lap time, or none at all.

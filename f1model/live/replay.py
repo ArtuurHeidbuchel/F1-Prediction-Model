@@ -2,15 +2,22 @@
 from typing import Iterator
 
 from .adapter import RecordedRace
-from .events import EventSource
+from .events import GREEN, EventSource, TrackStatus
 from .state import RaceState, Snapshot
 
 
-def snapshots(source: EventSource, state: RaceState | None = None) -> Iterator[Snapshot]:
-    """Yields each time the leader completes a lap. Pass in `state` to keep it: after the last
-    snapshot it also contains the cars that finished behind the winner."""
+def snapshots(source: EventSource, state: RaceState | None = None, grid: bool = False) -> Iterator[Snapshot]:
+    """Yields each time the leader completes a lap and, with `grid`, also at the start (lap 0).
+    Pass in `state` to keep it: after the last snapshot it also contains the cars that finished
+    behind the winner."""
     state = state or RaceState(source.info)
+    started = None
     for event in source:
+        if grid and started and event.t > started:  # everything known at lights out is in
+            yield state.snapshot()
+            grid = False
+        if started is None and isinstance(event, TrackStatus) and event.status == GREEN:
+            started = event.t
         lap = state.leader_lap
         state.apply(event)
         if state.leader_lap > lap:

@@ -84,6 +84,14 @@ class TyresFitted(Event):
 
 
 @dataclass(frozen=True)
+class TimePenalty(Event):
+    """A 5 or 10 second penalty: served at the next pit stop, or else added after the race."""
+    driver: int
+    seconds: int
+    served: bool  # False when it is given, True when race control reports it as served
+
+
+@dataclass(frozen=True)
 class LapCompleted(Event):
     driver: int
     lap: int
@@ -94,7 +102,8 @@ class LapCompleted(Event):
 # Order for events with the same timestamp. Laps come last, so the snapshot taken when the leader
 # crosses the line already includes everything else known at that instant.
 _ORDER = {c: i for i, c in enumerate(
-    (TrackStatus, Weather, PositionChanged, GapUpdated, PitEntered, PitExited, TyresFitted, LapCompleted)
+    (TrackStatus, Weather, PositionChanged, GapUpdated, PitEntered, PitExited, TyresFitted,
+     TimePenalty, LapCompleted)
 )}
 
 

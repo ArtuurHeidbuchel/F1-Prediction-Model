@@ -33,10 +33,14 @@ button { font: inherit; color: inherit; background: var(--surface); border: 1px 
 button:hover { background: var(--wash); }
 :focus-visible { outline: 2px solid var(--pick-1); outline-offset: 2px; }
 #play { min-width: 72px; }
+#targets:not([hidden]) { display: inline-flex; gap: 4px; }
+#targets button[aria-pressed=true] { background: var(--ink); color: var(--page); }
+.pen { color: var(--ink-2); font-weight: 400; font-size: 12px; }
+[hidden] { display: none !important; }
 #lap { font-size: 18px; font-weight: 650; min-width: 120px; }
 #facts { color: var(--ink-2); flex-basis: 100%; }
 #facts b { color: var(--ink); font-weight: 600; }
-.layout { display: grid; grid-template-columns: minmax(0, 1fr) 452px; gap: 16px; align-items: start; }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 500px; gap: 16px; align-items: start; }
 .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
 .charts { display: grid; gap: 16px; min-width: 0; }
 .legend { display: flex; flex-wrap: wrap; gap: 4px 16px; color: var(--ink-2); margin: 6px 0 4px; min-height: 20px; }
@@ -70,10 +74,12 @@ tr.out td { color: var(--ink-2); }
     <button id="play" type="button">Play</button>
     <input id="slider" type="range" min="0" step="1" aria-label="Lap">
     <span id="lap" aria-live="polite"></span>
+    <span id="targets" role="group" aria-label="Chance shown" hidden></span>
     <span id="facts"></span>
   </div>
   <div class="layout">
     <div class="charts">
+      <section class="card" id="chance-card" hidden><h2 id="chance-title"></h2><div class="legend picks"></div><svg id="chances" role="img" aria-label="Predicted chance after each lap"></svg></section>
       <section class="card"><h2>Running order</h2><div class="legend picks"></div><svg id="order" role="img" aria-label="Position of every car after each lap"></svg></section>
       <section class="card"><h2>Gap to the leader, in seconds</h2><div class="legend picks"></div><svg id="gaps" role="img" aria-label="Gap to the leader after each lap"></svg></section>
       <section class="card"><h2>Tyres</h2><div class="legend" id="tyre-legend"></div><svg id="tyres" role="img" aria-label="Tyres used by every car"></svg></section>
@@ -81,7 +87,7 @@ tr.out td { color: var(--ink-2); }
     <section class="card table-card">
       <h2 id="table-title"></h2>
       <p class="sub">Select a driver to highlight them, up to three at a time.</p>
-      <table><thead><tr><th>Pos</th><th>Driver</th><th>Gap</th><th>Ahead</th><th>Last lap</th><th>Tyre, age</th><th>Stops</th></tr></thead><tbody id="rows"></tbody></table>
+      <table><thead><tr><th>Pos</th><th>Driver</th><th id="chance-head"></th><th>Gap</th><th>Ahead</th><th>Last lap</th><th>Tyre, age</th><th>Stops</th></tr></thead><tbody id="rows"></tbody></table>
     </section>
   </div>
 </main>
@@ -105,7 +111,7 @@ frames.forEach((f, lap) => f.cars.forEach((c, i) => {
   const car = cars.get(c.driver), prev = car.prev;
   if (c.stopped) { car.out = true; car.prev = c; return; }
   if (car.out) { car.out = false; }
-  car.points.push({ lap, rank: i + 1, gap: i === 0 ? 0 : c.lapsDown ? null : c.gap, lapsDown: c.lapsDown });
+  car.points.push({ lap, rank: i + 1, gap: i === 0 ? 0 : c.lapsDown ? null : c.gap, lapsDown: c.lapsDown, win: c.win, podium: c.podium, points: c.points });
   if (prev && c.stops > prev.stops) car.stops.push(lap);
   const stint = car.stints.at(-1);
   if (!stint || stint.tyre !== c.tyre || (prev && c.age < prev.age)) car.stints.push({ tyre: c.tyre, from: stint ? stint.to : 0, to: lap });
@@ -114,7 +120,9 @@ frames.forEach((f, lap) => f.cars.forEach((c, i) => {
 }));
 const finalOrder = frames[last].cars.map(c => c.driver);
 
-let lap = last, hovered = null;
+const TARGETS = { win: ["Win", "Chance of winning"], podium: ["Podium", "Chance of a podium"], points: ["Points", "Chance of scoring points"] };
+let lap = last, hovered = null, target = "win";
+const percent = p => p === null ? "–" : p < .005 ? "<1%" : p > .995 ? ">99%" : Math.round(p * 100) + "%";
 const picks = new Map(finalOrder.slice(0, 3).map((d, i) => [d, i + 1])); // driver -> colour slot, kept while picked
 const colour = d => picks.has(d) ? `var(--pick-${picks.get(d)})` : "var(--muted-line)";
 function togglePick(d) {
@@ -184,7 +192,26 @@ const ROW = 21, orderY = rank => M.top + 10 + (rank - 1) * ROW;
 const maxGap = Math.max(10, ...[...cars.values()].flatMap(c => c.points.map(p => p.gap || 0)));
 const GAP_H = 360, gapY = g => M.top + 8 + (GAP_H - M.top - M.bottom - 16) * g / maxGap;
 
+const CHANCE_H = 300, chanceY = p => M.top + 8 + (CHANCE_H - M.top - M.bottom - 16) * (1 - p);
+// Names at the line ends, leaving out any that would overlap one already there.
+function endNames(add, x, y) {
+  const placed = [];
+  for (const d of picks.keys()) {
+    const end = cars.get(d).points.at(-1), v = end && end.lap === last ? y(end) : null;
+    if (v !== null && placed.every(p => Math.abs(p - v) >= 13)) { placed.push(v); add("text", { class: "name", x: x(last) + 8, y: v + 4 }, code(d)); }
+  }
+}
+
 function drawCharts() {
+  if (data.hasChances) chart("chances", CHANCE_H, ({ add, x, width }) => {
+    for (const t of [0, .25, .5, .75, 1]) {
+      add("line", { x1: M.left, x2: width - M.right, y1: chanceY(t), y2: chanceY(t), stroke: "var(--grid)" });
+      add("text", { x: M.left - 8, y: chanceY(t) + 4, "text-anchor": "end" }, t * 100 + "%");
+    }
+    const y = p => p[target] === null ? null : chanceY(p[target]);
+    for (const car of layered()) line(add, car, x, y);
+    endNames(add, x, y);
+  });
   chart("order", orderY(cars.size) + 12 + M.bottom, ({ add, x }) => {
     for (const car of layered()) line(add, car, x, p => orderY(p.rank));
     for (let r = 1; r <= cars.size; r++) add("text", { x: 0, y: orderY(r) + 4 }, r);
@@ -203,13 +230,7 @@ function drawCharts() {
       add("text", { x: M.left - 8, y: gapY(t) + 4, "text-anchor": "end" }, t === 0 ? "0" : "+" + t);
     }
     for (const car of layered()) line(add, car, x, p => p.gap === null ? null : gapY(p.gap));
-    const placed = [];
-    for (const d of picks.keys()) {
-      const end = cars.get(d).points.at(-1);
-      if (!end || end.lap < last || end.gap === null) continue;
-      const y = gapY(end.gap);
-      if (placed.every(p => Math.abs(p - y) >= 13)) { placed.push(y); add("text", { class: "name", x: x(last) + 8, y: y + 4 }, code(d)); }
-    }
+    endNames(add, x, p => p.gap === null ? null : gapY(p.gap));
   });
   chart("tyres", orderY(finalOrder.length) + 12 + M.bottom, ({ add, x }) => {
     finalOrder.forEach((d, i) => {
@@ -239,8 +260,10 @@ function drawTable() {
     pick.append(el("span", { class: "key", style: picks.has(c.driver) ? `background:${colour(c.driver)}` : "" }), code(c.driver));
     pick.onclick = () => togglePick(c.driver);
     const name = el("td"); name.append(pick);
+    if (c.penalty && !c.stopped) name.append(el("span", { class: "pen", title: "Time penalty still to be served" }, `+${c.penalty}s`));
+    const chance = el("td", data.hasChances ? {} : { hidden: "" }, percent(c[target]));
     const t = el("td"), wrap = el("span", { class: "tyre" }); wrap.append(tyreChip(c.tyre), el("span", { style: "min-width:16px" }, c.age)); t.append(wrap);
-    tr.append(el("td", {}, c.stopped ? "–" : i + 1), name, el("td", {}, lap === 0 ? "–" : c.pit && !c.stopped ? "in pit" : gapText(c, i)),
+    tr.append(el("td", {}, c.stopped ? "–" : i + 1), name, chance, el("td", {}, lap === 0 ? "–" : c.pit && !c.stopped ? "in pit" : gapText(c, i)),
       el("td", {}, c.stopped || i === 0 || c.ahead === null || lap === 0 ? "–" : "+" + c.ahead.toFixed(1)),
       el("td", {}, lapTime(c.last)), t, el("td", {}, c.stops));
     return tr;
@@ -256,6 +279,9 @@ function draw() {
   const facts = [`${f.time} UTC`, f.rain ? "Rain" : "Dry"];
   if (f.track !== null) facts.push(`track ${f.track.toFixed(0)} °C`);
   $("facts").replaceChildren(el("b", {}, STATUS[f.status]), " · " + facts.join(" · "));
+  $("chance-title").textContent = TARGETS[target][1];
+  $("chance-head").textContent = TARGETS[target][0];
+  for (const b of $("targets").children) b.setAttribute("aria-pressed", b.dataset.target === target);
   for (const box of document.querySelectorAll(".picks")) {
     box.replaceChildren(...[...picks.keys()].map(d => { const s = el("span"); s.append(el("span", { class: "key", style: `background:${colour(d)}` }), data.drivers[d].name); return s; }));
     if (picks.size) box.append(el("span", {}, "● pit stop"));
@@ -268,14 +294,14 @@ function pointer(id, l, e, y, height) {
   let best = null, dist = Infinity;
   if (id === "tyres") { const i = Math.round((y - M.top - 10) / ROW); best = at.find(o => o.car.driver === finalOrder[i]) || null; }
   else for (const o of at) {
-    const v = id === "order" ? orderY(o.p.rank) : o.p.gap === null ? null : gapY(o.p.gap);
+    const v = id === "chances" ? (o.p[target] === null ? null : chanceY(o.p[target])) : id === "order" ? orderY(o.p.rank) : o.p.gap === null ? null : gapY(o.p.gap);
     if (v !== null && Math.abs(v - y) < dist) { dist = Math.abs(v - y); best = o; }
   }
   stop(); lap = l; hovered = best ? best.car.driver : null; draw();
   const tip = $("tip"), shown = [...new Set([...(best ? [best.car.driver] : []), ...picks.keys()])];
   tip.replaceChildren(el("div", { class: "when" }, l === 0 ? "Grid" : `Lap ${l}`), ...shown.map(d => {
     const i = frames[l].cars.findIndex(c => c.driver === d), c = frames[l].cars[i], row = el("div");
-    const value = c.stopped ? "out" : id === "order" ? `P${i + 1}` : id === "gaps" ? (l === 0 ? "–" : gapText(c, i)) : `${tyre(c.tyre)[3]}, ${c.age} lap${c.age === 1 ? "" : "s"}`;
+    const value = id === "chances" ? percent(c[target]) : c.stopped ? "out" : id === "order" ? `P${i + 1}` : id === "gaps" ? (l === 0 ? "–" : gapText(c, i)) : `${tyre(c.tyre)[3]}, ${c.age} lap${c.age === 1 ? "" : "s"}`;
     row.append(el("span", { class: "key", style: `background:${picks.has(d) ? colour(d) : "var(--ink)"}` }), el("b", {}, value), el("span", { class: "who" }, data.drivers[d].name));
     return row;
   }));
@@ -301,6 +327,12 @@ $("title").textContent = `${data.circuit} ${data.year}`;
 $("subtitle").textContent = "What was known each time the leader finished a lap. Drag the slider or move over a chart.";
 const used = new Set([...cars.values()].flatMap(c => c.stints.map(s => TYRES[s.tyre] ? s.tyre : "UNKNOWN")));
 $("tyre-legend").append(...[...Object.keys(TYRES), "UNKNOWN"].filter(t => used.has(t)).map(t => { const s = el("span"); s.append(tyreChip(t), tyre(t)[3]); return s; }));
+for (const id of ["chance-card", "chance-head", "targets"]) $(id).hidden = !data.hasChances;
+$("targets").append(...Object.entries(TARGETS).map(([t, [label]]) => {
+  const b = el("button", { type: "button", "data-target": t }, label);
+  b.onclick = () => { target = t; draw(); };
+  return b;
+}));
 const start = /lap=(\d+)/.exec(location.hash); // e.g. #lap=20 opens the page at lap 20
 if (start) lap = Math.min(last, +start[1]);
 new ResizeObserver(draw).observe(document.querySelector(".charts"));

@@ -4,43 +4,53 @@ import re
 from datetime import datetime
 from pathlib import Path
 
+import pandas as pd
+
 from .. import config
 from .adapter import RecordedRace
-from .events import GREEN, EventSource, TrackStatus
+from .events import EventSource, TrackStatus
+from .replay import snapshots
 from .state import RaceState, Snapshot
 
 TEMPLATE = Path(__file__).with_name("replay.html")
 PAGES_DIR = config.DATA_DIR / "replays"
+PREDICTIONS = config.DATA_DIR / "live_predictions.csv.gz"  # written by live-backtest
+PAGE_MODEL = "logistic"
 
 
-def _frame(snap: Snapshot) -> dict:
+COLUMNS = ["driver", "gap", "ahead", "lapsDown", "last", "tyre", "age", "stops", "pit", "stopped", "penalty",
+           "win", "podium", "points"]
+
+
+def load_predictions(session_key: int) -> dict[tuple[int, int], list[float]]:
+    """(lap, car number) -> win, podium and points probability, as written by live-backtest. Each
+    race was predicted by a model trained on earlier races only. Empty if there are none."""
+    if not PREDICTIONS.exists():
+        return {}
+    p = pd.read_csv(PREDICTIONS)
+    p = p[(p["session"] == session_key) & (p["model"] == PAGE_MODEL)]
+    return {(lap, car): list(chances) for lap, car, *chances in
+            p[["lap", "driver", "p_win", "p_podium", "p_points"]].itertuples(index=False)}
+
+
+def _frame(snap: Snapshot, chances: dict) -> dict:
     return {
         "lap": snap.lap, "time": f"{snap.t:%H:%M:%S}", "status": snap.track_status,
         "rain": snap.raining, "track": snap.track_temp, "air": snap.air_temp,
-        # One row per car, in running order. The names are listed in "columns" below.
+        # One row per car, in running order, with the values named in COLUMNS.
         "cars": [[c.driver, c.gap_to_leader, c.gap_to_ahead, c.laps_down, c.last_lap, c.compound,
-                  c.tyre_age, c.stops, int(c.in_pit), int(c.stopped)] for c in snap.cars],
+                  c.tyre_age, c.stops, int(c.in_pit), int(c.stopped), c.penalty,
+                  *chances.get((snap.lap, c.driver), [None] * 3)] for c in snap.cars],
     }
 
 
-COLUMNS = ["driver", "gap", "ahead", "lapsDown", "last", "tyre", "age", "stops", "pit", "stopped"]
-
-
-def replay_data(source: EventSource) -> dict:
+def replay_data(source: EventSource, chances: dict | None = None) -> dict:
     """Everything the page shows: frame 0 is the grid, frame n the moment the leader finished lap n."""
     info, state = source.info, RaceState(source.info)
-    frames, times, statuses = [], [], []
-    for event in source:
-        if statuses and not frames and event.t > statuses[0][0]:
-            frames.append(_frame(state.snapshot()))  # the grid, with everything known at lights out
-            times.append(statuses[0][0])
-        lap = state.leader_lap
-        state.apply(event)
-        if isinstance(event, TrackStatus) and (statuses or event.status == GREEN):
-            statuses.append((event.t, event.status))
-        if state.leader_lap > lap and frames:
-            frames.append(_frame(state.snapshot()))
-            times.append(event.t)
+    snaps = list(snapshots(source, state, grid=True))
+    times = [s.t for s in snaps]
+    frames = [_frame(s, chances or {}) for s in snaps]
+    statuses = [(e.t, e.status) for e in source if isinstance(e, TrackStatus) and e.t >= times[0]]
 
     missing = sorted(set(range(state.leader_lap + 1)) - {f["lap"] for f in frames})
     if missing:
@@ -61,14 +71,14 @@ def replay_data(source: EventSource) -> dict:
     return {
         "circuit": info.circuit, "year": info.year, "scheduledLaps": info.scheduled_laps,
         "drivers": {d.number: {"code": d.code, "name": d.name, "team": d.team} for d in info.drivers.values()},
-        "columns": COLUMNS, "frames": frames, "periods": periods,
+        "columns": COLUMNS, "frames": frames, "periods": periods, "hasChances": bool(chances),
     }
 
 
 def write_page(session_key: int) -> Path:
     race = RecordedRace.load(session_key)
     # "<" is escaped so that no text in the data can close the script tag it sits in.
-    data = json.dumps(replay_data(race), separators=(",", ":"), ensure_ascii=False).replace("<", "\\u003c")
+    data = json.dumps(replay_data(race, load_predictions(session_key)), separators=(",", ":"), ensure_ascii=False).replace("<", "\\u003c")
     slug = re.sub(r"[^a-z0-9]+", "-", race.info.circuit.lower()).strip("-")
     path = PAGES_DIR / f"{race.info.year}-{slug}.html"
     path.parent.mkdir(parents=True, exist_ok=True)

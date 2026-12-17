@@ -51,6 +51,14 @@ class MadeUpRaceTest(unittest.TestCase):
         self.assertEqual((before.compound, before.tyre_age, before.stops), ("SOFT", 5, 0))
         self.assertEqual((after.compound, after.tyre_age, after.stops), ("HARD", 2, 1))
 
+    def test_penalty_is_served_at_the_next_stop(self):
+        self.assertEqual([self.car(s, 1).penalty for s in self.snaps], [0, 0, 5, 0, 0, 0])
+        self.assertEqual([self.car(s, 2).penalty for s in self.snaps], [0, 0, 10, 10, 10, 10])
+
+    def test_pace_ignores_disturbed_laps(self):
+        # Lap 1 is a standing start, lap 2 has a VSC, lap 3 no time, lap 4 starts in the pits.
+        self.assertEqual([self.car(s, 1).pace for s in self.snaps], [None, None, None, None, 90.0, 90.0])
+
     def test_track_status(self):
         self.assertEqual([s.track_status for s in self.snaps[:2]], ["GREEN", "GREEN"])
         state = RaceState(self.race.info)

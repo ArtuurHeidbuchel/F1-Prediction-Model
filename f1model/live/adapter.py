@@ -4,6 +4,7 @@ All protection against leaking the future lives here: each fact gets the time at
 first have been known. When that time is uncertain we pick a later one, never an earlier one.
 """
 import csv
+import re
 from collections import defaultdict
 from datetime import datetime, timedelta, timezone
 from typing import Iterator
@@ -11,8 +12,8 @@ from typing import Iterator
 from .. import config
 from . import openf1
 from .events import (FINISHED, GREEN, RED, SAFETY_CAR, VSC, Driver, Event, GapUpdated, LapCompleted,
-                     PitEntered, PitExited, PositionChanged, RaceInfo, TrackStatus, TyresFitted,
-                     Weather, sort_key)
+                     PitEntered, PitExited, PositionChanged, RaceInfo, TimePenalty, TrackStatus,
+                     TyresFitted, Weather, sort_key)
 
 LAPS_CSV = config.CONFIG_DIR / "race_laps.csv"
 PIT_FEED_FROM = datetime(2023, 6, 1, tzinfo=timezone.utc)  # the six races before this have no pit rows
@@ -72,6 +73,19 @@ def _track_status(rows: list[dict], scheduled: datetime) -> list[TrackStatus]:
             status = new
         if status == FINISHED:
             break
+    return events
+
+
+PENALTY = re.compile(r"(\d+) SECOND TIME PENALTY FOR CAR (\d+)")
+
+
+def _penalties(rows: list[dict]) -> list[TimePenalty]:
+    """Time penalties only. Drive-throughs are served at once, so the gaps already show them."""
+    events = []
+    for r in rows:
+        if found := PENALTY.search(r["message"] or ""):
+            seconds, driver = map(int, found.groups())
+            events.append(TimePenalty(_time(r["date"]), driver, seconds, "PENALTY SERVED" in r["message"]))
     return events
 
 
@@ -173,7 +187,7 @@ def build_events(raw: dict) -> list[Event]:
     status = _track_status(raw["race_control"], scheduled)
     laps = _laps(raw["laps"])
     start = next((e.t for e in status if e.status == GREEN), scheduled)
-    events: list[Event] = [*status, *laps]
+    events: list[Event] = [*status, *laps, *_penalties(raw["race_control"])]
     events += [_fitted(start, s) for s in raw["stints"] if s["stint_number"] == 1]
     red = _red_periods(status)
     if scheduled >= PIT_FEED_FROM:
