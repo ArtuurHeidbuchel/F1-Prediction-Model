@@ -109,10 +109,10 @@ standings,2025,14,Hungarian Grand Prix,Oscar Piastri,Lando Norris,Oscar Piastri|
 xgboost,2025,14,Hungarian Grand Prix,Oscar Piastri,Lando Norris,Oscar Piastri|Lando Norris|Charles Leclerc,Lando Norris|Oscar Piastri|George Russell,0,0,0,0.8947,1.9
 grid,2025,15,Dutch Grand Prix,Oscar Piastri,Oscar Piastri,Oscar Piastri|Lando Norris|Max Verstappen,Oscar Piastri|Max Verstappen|Isack Hadjar,1,0,0,0.0842,6.0
 standings,2025,15,Dutch Grand Prix,Oscar Piastri,Oscar Piastri,Oscar Piastri|Lando Norris|Max Verstappen,Oscar Piastri|Max Verstappen|Isack Hadjar,1,0,0,0.0647,6.0
-xgboost,2025,15,Dutch Grand Prix,Oscar Piastri,Oscar Piastri,Oscar Piastri|Lando Norris|Max Verstappen,Oscar Piastri|Max Verstappen|Isack Hadjar,1,0,0,0.0962,5.7
+xgboost,2025,15,Dutch Grand Prix,Oscar Piastri,Oscar Piastri,Oscar Piastri|Lando Norris|Max Verstappen,Oscar Piastri|Max Verstappen|Isack Hadjar,1,0,0,0.1113,5.6
 grid,2025,16,Italian Grand Prix,Max Verstappen,Max Verstappen,Max Verstappen|Lando Norris|Oscar Piastri,Max Verstappen|Lando Norris|Oscar Piastri,1,1,1,0.7008,3.0
 standings,2025,16,Italian Grand Prix,Oscar Piastri,Max Verstappen,Oscar Piastri|Lando Norris|Max Verstappen,Max Verstappen|Lando Norris|Oscar Piastri,0,1,0,0.6842,3.2
-xgboost,2025,16,Italian Grand Prix,Lando Norris,Max Verstappen,Lando Norris|Oscar Piastri|Charles Leclerc,Max Verstappen|Lando Norris|Oscar Piastri,0,0,0,0.7278,3.2
+xgboost,2025,16,Italian Grand Prix,Lando Norris,Max Verstappen,Lando Norris|Oscar Piastri|Charles Leclerc,Max Verstappen|Lando Norris|Oscar Piastri,0,0,0,0.7173,3.2
 grid,2025,17,Azerbaijan Grand Prix,Max Verstappen,Max Verstappen,Max Verstappen|Carlos Sainz|Liam Lawson,Max Verstappen|George Russell|Carlos Sainz,1,0,0,0.7925,2.6
 standings,2025,17,Azerbaijan Grand Prix,Oscar Piastri,Max Verstappen,Oscar Piastri|Lando Norris|Max Verstappen,Max Verstappen|George Russell|Carlos Sainz,0,0,0,0.188,5.6
 xgboost,2025,17,Azerbaijan Grand Prix,Max Verstappen,Max Verstappen,Max Verstappen|Lando Norris|Oscar Piastri,Max Verstappen|George Russell|Carlos Sainz,1,0,0,0.6857,2.9
@@ -148,8 +148,8 @@ standings,2026,4,Miami Grand Prix,Andrea Kimi Antonelli,Andrea Kimi Antonelli,An
 xgboost,2026,4,Miami Grand Prix,Andrea Kimi Antonelli,Andrea Kimi Antonelli,Andrea Kimi Antonelli|Max Verstappen|Charles Leclerc,Andrea Kimi Antonelli|Lando Norris|Oscar Piastri,1,0,0,0.607,4.364
 grid,2026,5,Canadian Grand Prix,George Russell,Andrea Kimi Antonelli,George Russell|Andrea Kimi Antonelli|Lando Norris,Andrea Kimi Antonelli|Lewis Hamilton|Max Verstappen,0,0,0,0.4026,5.273
 standings,2026,5,Canadian Grand Prix,Andrea Kimi Antonelli,Andrea Kimi Antonelli,Andrea Kimi Antonelli|George Russell|Charles Leclerc,Andrea Kimi Antonelli|Lewis Hamilton|Max Verstappen,1,0,0,0.5573,4.545
-xgboost,2026,5,Canadian Grand Prix,Andrea Kimi Antonelli,Andrea Kimi Antonelli,Andrea Kimi Antonelli|George Russell|Oscar Piastri,Andrea Kimi Antonelli|Lewis Hamilton|Max Verstappen,1,0,0,0.45,5.091
-grid,2026,6,Monaco Grand Prix,Andrea Kimi Antonelli,Andrea Kimi Antonelli,Andrea Kimi Antonelli|Max Verstappen|Lewis Hamilton,Andrea Kimi Antonelli|Lewis Hamilton|Isack Hadjar,1,0,0,0.3721,5.091
+xgboost,2026,5,Canadian Grand Prix,Andrea Kimi Antonelli,Andrea Kimi Antonelli,Andrea Kimi Antonelli|George Russell|Oscar Piastri,Andrea Kimi Antonelli|Lewis Hamilton|Max Verstappen,1,0,0,0.4478,5.091
+grid,2026,6,Monaco Grand Prix,Andrea Kimi Antonelli,Andrea Kimi Antonelli,Andrea Kimi Antonelli|Max Verstappen|Lewis Hamilton,Andrea Kimi Antonelli|Lewis Hamilton|Isack Hadjar,1,0,0,0.3416,5.273
 standings,2026,6,Monaco Grand Prix,Andrea Kimi Antonelli,Andrea Kimi Antonelli,Andrea Kimi Antonelli|George Russell|Lewis Hamilton,Andrea Kimi Antonelli|Lewis Hamilton|Isack Hadjar,1,0,0,0.2468,6.455
 xgboost,2026,6,Monaco Grand Prix,Andrea Kimi Antonelli,Andrea Kimi Antonelli,Andrea Kimi Antonelli|Lewis Hamilton|Charles Leclerc,Andrea Kimi Antonelli|Lewis Hamilton|Isack Hadjar,1,0,0,0.354,5.636
 grid,2026,7,Barcelona Grand Prix,George Russell,Lewis Hamilton,George Russell|Lewis Hamilton|Andrea Kimi Antonelli,Lewis Hamilton|George Russell|Lando Norris,0,0,0,0.7414,3.091
@@ -157,10 +157,10 @@ standings,2026,7,Barcelona Grand Prix,Andrea Kimi Antonelli,Lewis Hamilton,Andre
 xgboost,2026,7,Barcelona Grand Prix,Lewis Hamilton,Lewis Hamilton,Lewis Hamilton|George Russell|Andrea Kimi Antonelli,Lewis Hamilton|George Russell|Lando Norris,1,0,0,0.7527,3.0
 grid,2026,8,Austrian Grand Prix,George Russell,George Russell,George Russell|Charles Leclerc|Lewis Hamilton,George Russell|Max Verstappen|Andrea Kimi Antonelli,1,0,0,0.9368,1.818
 standings,2026,8,Austrian Grand Prix,Andrea Kimi Antonelli,George Russell,Andrea Kimi Antonelli|Lewis Hamilton|George Russell,George Russell|Max Verstappen|Andrea Kimi Antonelli,0,0,0,0.8679,2.545
-xgboost,2026,8,Austrian Grand Prix,George Russell,George Russell,George Russell|Andrea Kimi Antonelli|Lewis Hamilton,George Russell|Max Verstappen|Andrea Kimi Antonelli,1,0,0,0.9232,2.091
-grid,2026,9,British Grand Prix,Andrea Kimi Antonelli,Charles Leclerc,Andrea Kimi Antonelli|Charles Leclerc|Lewis Hamilton,Charles Leclerc|George Russell|Lewis Hamilton,0,0,0,0.5788,4.364
+xgboost,2026,8,Austrian Grand Prix,George Russell,George Russell,George Russell|Andrea Kimi Antonelli|Lewis Hamilton,George Russell|Max Verstappen|Andrea Kimi Antonelli,1,0,0,0.9277,2.0
+grid,2026,9,British Grand Prix,Andrea Kimi Antonelli,Charles Leclerc,Andrea Kimi Antonelli|Charles Leclerc|Lewis Hamilton,Charles Leclerc|George Russell|Lewis Hamilton,0,0,0,0.5776,4.364
 standings,2026,9,British Grand Prix,Andrea Kimi Antonelli,Charles Leclerc,Andrea Kimi Antonelli|Lewis Hamilton|George Russell,Charles Leclerc|George Russell|Lewis Hamilton,0,0,0,0.572,4.364
-xgboost,2026,9,British Grand Prix,Andrea Kimi Antonelli,Charles Leclerc,Andrea Kimi Antonelli|Lewis Hamilton|Charles Leclerc,Charles Leclerc|George Russell|Lewis Hamilton,0,0,0,0.6465,4.0
+xgboost,2026,9,British Grand Prix,Lewis Hamilton,Charles Leclerc,Lewis Hamilton|Andrea Kimi Antonelli|Charles Leclerc,Charles Leclerc|George Russell|Lewis Hamilton,0,0,0,0.6601,4.0
 grid,2026,10,Belgian Grand Prix,Andrea Kimi Antonelli,Andrea Kimi Antonelli,Andrea Kimi Antonelli|Max Verstappen|George Russell,Andrea Kimi Antonelli|Charles Leclerc|Max Verstappen,1,0,0,0.6194,2.909
 standings,2026,10,Belgian Grand Prix,Andrea Kimi Antonelli,Andrea Kimi Antonelli,Andrea Kimi Antonelli|Lewis Hamilton|George Russell,Andrea Kimi Antonelli|Charles Leclerc|Max Verstappen,1,0,0,0.7233,2.727
 xgboost,2026,10,Belgian Grand Prix,Andrea Kimi Antonelli,Andrea Kimi Antonelli,Andrea Kimi Antonelli|Max Verstappen|George Russell,Andrea Kimi Antonelli|Charles Leclerc|Max Verstappen,1,0,0,0.7516,2.455
@@ -175,31 +175,31 @@ standings,2026,13,Italian Grand Prix,Andrea Kimi Antonelli,Andrea Kimi Antonelli
 xgboost,2026,13,Italian Grand Prix,George Russell,Andrea Kimi Antonelli,George Russell|Charles Leclerc|Lewis Hamilton,Andrea Kimi Antonelli|George Russell|Max Verstappen,0,0,0,0.6985,2.727
 grid,2026,14,Spanish Grand Prix,Lando Norris,Andrea Kimi Antonelli,Lando Norris|Andrea Kimi Antonelli|Max Verstappen,Andrea Kimi Antonelli|Max Verstappen|Lando Norris,0,1,0,0.7764,2.182
 standings,2026,14,Spanish Grand Prix,Andrea Kimi Antonelli,Andrea Kimi Antonelli,Andrea Kimi Antonelli|Lewis Hamilton|George Russell,Andrea Kimi Antonelli|Max Verstappen|Lando Norris,1,0,0,0.6781,3.091
-xgboost,2026,14,Spanish Grand Prix,Andrea Kimi Antonelli,Andrea Kimi Antonelli,Andrea Kimi Antonelli|Lando Norris|Lewis Hamilton,Andrea Kimi Antonelli|Max Verstappen|Lando Norris,1,0,0,0.7662,2.0
+xgboost,2026,14,Spanish Grand Prix,Andrea Kimi Antonelli,Andrea Kimi Antonelli,Andrea Kimi Antonelli|Lando Norris|Lewis Hamilton,Andrea Kimi Antonelli|Max Verstappen|Lando Norris,1,0,0,0.7595,2.182
 grid,2026,15,Azerbaijan Grand Prix,George Russell,George Russell,George Russell|Charles Leclerc|Oscar Piastri,George Russell|Max Verstappen|Isack Hadjar,1,0,0,0.485,4.909
 standings,2026,15,Azerbaijan Grand Prix,Andrea Kimi Antonelli,George Russell,Andrea Kimi Antonelli|George Russell|Lewis Hamilton,George Russell|Max Verstappen|Isack Hadjar,0,0,0,0.6126,4.545
-xgboost,2026,15,Azerbaijan Grand Prix,George Russell,George Russell,George Russell|Charles Leclerc|Oscar Piastri,George Russell|Max Verstappen|Isack Hadjar,1,0,0,0.5663,4.545
+xgboost,2026,15,Azerbaijan Grand Prix,George Russell,George Russell,George Russell|Charles Leclerc|Oscar Piastri,George Russell|Max Verstappen|Isack Hadjar,1,0,0,0.572,4.455
 grid,2026,16,Bahrain Grand Prix in Malaysia,Max Verstappen,Max Verstappen,Max Verstappen|Lewis Hamilton|Andrea Kimi Antonelli,Max Verstappen|Andrea Kimi Antonelli|Lewis Hamilton,1,1,0,0.6544,3.909
 standings,2026,16,Bahrain Grand Prix in Malaysia,Andrea Kimi Antonelli,Max Verstappen,Andrea Kimi Antonelli|George Russell|Lewis Hamilton,Max Verstappen|Andrea Kimi Antonelli|Lewis Hamilton,0,0,0,0.6307,3.545
-xgboost,2026,16,Bahrain Grand Prix in Malaysia,Andrea Kimi Antonelli,Max Verstappen,Andrea Kimi Antonelli|Lewis Hamilton|Max Verstappen,Max Verstappen|Andrea Kimi Antonelli|Lewis Hamilton,0,1,0,0.7019,3.727
+xgboost,2026,16,Bahrain Grand Prix in Malaysia,Andrea Kimi Antonelli,Max Verstappen,Andrea Kimi Antonelli|Lewis Hamilton|Max Verstappen,Max Verstappen|Andrea Kimi Antonelli|Lewis Hamilton,0,1,0,0.7041,3.727
 grid,2026,17,Singapore Grand Prix,Max Verstappen,Max Verstappen,Max Verstappen|Charles Leclerc|Lewis Hamilton,Max Verstappen|Charles Leclerc|Andrea Kimi Antonelli,1,0,0,0.7527,3.0
 standings,2026,17,Singapore Grand Prix,Andrea Kimi Antonelli,Max Verstappen,Andrea Kimi Antonelli|George Russell|Lewis Hamilton,Max Verstappen|Charles Leclerc|Andrea Kimi Antonelli,0,0,0,0.8035,3.273
 xgboost,2026,17,Singapore Grand Prix,Max Verstappen,Max Verstappen,Max Verstappen|Andrea Kimi Antonelli|Charles Leclerc,Max Verstappen|Charles Leclerc|Andrea Kimi Antonelli,1,1,0,0.9051,2.273
 grid,2026,18,United States Grand Prix,Andrea Kimi Antonelli,Andrea Kimi Antonelli,Andrea Kimi Antonelli|Max Verstappen|Isack Hadjar,Andrea Kimi Antonelli|Charles Leclerc|Max Verstappen,1,0,0,0.8588,2.182
 standings,2026,18,United States Grand Prix,Andrea Kimi Antonelli,Andrea Kimi Antonelli,Andrea Kimi Antonelli|George Russell|Lewis Hamilton,Andrea Kimi Antonelli|Charles Leclerc|Max Verstappen,1,0,0,0.8475,2.364
-xgboost,2026,18,United States Grand Prix,Andrea Kimi Antonelli,Andrea Kimi Antonelli,Andrea Kimi Antonelli|Max Verstappen|Charles Leclerc,Andrea Kimi Antonelli|Charles Leclerc|Max Verstappen,1,1,0,0.869,2.091
+xgboost,2026,18,United States Grand Prix,Max Verstappen,Andrea Kimi Antonelli,Max Verstappen|Andrea Kimi Antonelli|Charles Leclerc,Andrea Kimi Antonelli|Charles Leclerc|Max Verstappen,0,1,0,0.8667,2.182
 grid,2026,19,Mexico City Grand Prix,Lewis Hamilton,Max Verstappen,Lewis Hamilton|George Russell|Charles Leclerc,Max Verstappen|Lewis Hamilton|Andrea Kimi Antonelli,0,0,0,0.6296,4.273
 standings,2026,19,Mexico City Grand Prix,Andrea Kimi Antonelli,Max Verstappen,Andrea Kimi Antonelli|Max Verstappen|Lewis Hamilton,Max Verstappen|Lewis Hamilton|Andrea Kimi Antonelli,0,1,0,0.7549,3.545
 xgboost,2026,19,Mexico City Grand Prix,Lewis Hamilton,Max Verstappen,Lewis Hamilton|Andrea Kimi Antonelli|George Russell,Max Verstappen|Lewis Hamilton|Andrea Kimi Antonelli,0,0,0,0.7538,3.818
 grid,2026,20,Brazilian Grand Prix,Lando Norris,Lando Norris,Lando Norris|Andrea Kimi Antonelli|Liam Lawson,Lando Norris|Max Verstappen|Isack Hadjar,1,0,0,0.415,5.455
 standings,2026,20,Brazilian Grand Prix,Andrea Kimi Antonelli,Lando Norris,Andrea Kimi Antonelli|Max Verstappen|Lewis Hamilton,Lando Norris|Max Verstappen|Isack Hadjar,0,0,0,0.8826,2.364
-xgboost,2026,20,Brazilian Grand Prix,Andrea Kimi Antonelli,Lando Norris,Andrea Kimi Antonelli|Lando Norris|George Russell,Lando Norris|Max Verstappen|Isack Hadjar,0,0,0,0.8566,2.727
-grid,2026,21,Las Vegas Grand Prix,Max Verstappen,Max Verstappen,Max Verstappen|George Russell|Lando Norris,Max Verstappen|Lando Norris|Oscar Piastri,1,0,0,0.4274,5.0
+xgboost,2026,20,Brazilian Grand Prix,Andrea Kimi Antonelli,Lando Norris,Andrea Kimi Antonelli|Lando Norris|George Russell,Lando Norris|Max Verstappen|Isack Hadjar,0,0,0,0.8634,2.727
+grid,2026,21,Las Vegas Grand Prix,Max Verstappen,Max Verstappen,Max Verstappen|George Russell|Lando Norris,Max Verstappen|Lando Norris|Oscar Piastri,1,0,0,0.4523,4.818
 standings,2026,21,Las Vegas Grand Prix,Andrea Kimi Antonelli,Max Verstappen,Andrea Kimi Antonelli|Max Verstappen|Lewis Hamilton,Max Verstappen|Lando Norris|Oscar Piastri,0,0,0,0.7425,4.0
-xgboost,2026,21,Las Vegas Grand Prix,Max Verstappen,Max Verstappen,Max Verstappen|Andrea Kimi Antonelli|George Russell,Max Verstappen|Lando Norris|Oscar Piastri,1,0,0,0.6273,4.364
+xgboost,2026,21,Las Vegas Grand Prix,Max Verstappen,Max Verstappen,Max Verstappen|Andrea Kimi Antonelli|George Russell,Max Verstappen|Lando Norris|Oscar Piastri,1,0,0,0.6623,4.0
 grid,2026,22,Qatar Grand Prix,George Russell,Andrea Kimi Antonelli,George Russell|Andrea Kimi Antonelli|Lando Norris,Andrea Kimi Antonelli|George Russell|Oscar Piastri,0,0,0,0.8442,2.182
 standings,2026,22,Qatar Grand Prix,Andrea Kimi Antonelli,Andrea Kimi Antonelli,Andrea Kimi Antonelli|Max Verstappen|Lewis Hamilton,Andrea Kimi Antonelli|George Russell|Oscar Piastri,1,0,0,0.8667,2.364
-xgboost,2026,22,Qatar Grand Prix,Andrea Kimi Antonelli,Andrea Kimi Antonelli,Andrea Kimi Antonelli|George Russell|Lando Norris,Andrea Kimi Antonelli|George Russell|Oscar Piastri,1,0,0,0.8645,2.0
+xgboost,2026,22,Qatar Grand Prix,Andrea Kimi Antonelli,Andrea Kimi Antonelli,Andrea Kimi Antonelli|George Russell|Lando Norris,Andrea Kimi Antonelli|George Russell|Oscar Piastri,1,0,0,0.8622,2.0
 grid,2026,23,Abu Dhabi Grand Prix,Isack Hadjar,Max Verstappen,Isack Hadjar|Andrea Kimi Antonelli|George Russell,Max Verstappen|Oscar Piastri|Andrea Kimi Antonelli,0,0,0,0.8171,2.636
 standings,2026,23,Abu Dhabi Grand Prix,Andrea Kimi Antonelli,Max Verstappen,Andrea Kimi Antonelli|Max Verstappen|George Russell,Max Verstappen|Oscar Piastri|Andrea Kimi Antonelli,0,0,0,0.8532,2.455
 xgboost,2026,23,Abu Dhabi Grand Prix,Andrea Kimi Antonelli,Max Verstappen,Andrea Kimi Antonelli|Max Verstappen|George Russell,Max Verstappen|Oscar Piastri|Andrea Kimi Antonelli,0,0,0,0.8103,2.727

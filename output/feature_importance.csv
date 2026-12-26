@@ -1,10 +1,10 @@
 model,feature,importance
-xgboost,team_pts5,0.3273
-xgboost,grid_clean,0.2848
-xgboost,team_form5,0.1077
+xgboost,team_pts5,0.3264
+xgboost,grid_clean,0.2855
+xgboost,team_form5,0.1075
 xgboost,qgap_pct,0.0681
-xgboost,standing_before,0.0575
-xgboost,drv_qgap5,0.0366
+xgboost,standing_before,0.0576
+xgboost,drv_qgap5,0.0368
 xgboost,drv_form5,0.0278
 xgboost,pts_before,0.0234
 xgboost,team_qgap5,0.0147
